@@ -1,8 +1,18 @@
-# Mapa de archivos: piloto privado
+# Mapa de archivos de España: primer corte
 
-Descarga `index.html` y ábrelo en tu navegador. La vista funciona sin servidor. Solo abre sitios externos al pulsar los enlaces de las fichas oficiales. No hay sitio desplegado.
+Descarga `index.html` y ábrelo en tu navegador. La vista funciona sin servidor. Solo abre sitios externos al pulsar los enlaces de las fichas oficiales. Esta copia abre sin conexión.
 
-`fuentes.json` conserva la muestra estructurada; `index.html` incorpora una copia para funcionar sin conexión. Si se modifica el inventario, actualiza ambos a la vez. No hace falta subir el PDF ni reproducir imágenes o nombres de personas.
+`fuentes.json` es la única fuente editable de datos; `buscador.html.in` es la plantilla de la vista. `index.html` es el resultado generado, autocontenido para abrirlo sin conexión. No edites el resultado a mano.
+
+```sh
+python3 scripts/generar.py
+python3 scripts/generar.py --check
+python3 -m unittest discover -s tests
+```
+
+Después de editar datos o plantilla, incluye el HTML regenerado en la propuesta. `--check` compara el resultado completo byte a byte y falla si falta o no coincide. Para incorporar otro archivo oficial, comprueba los enlaces y añade su dominio en el generador. No subas el PDF ni reproduzcas imágenes o nombres de personas.
+
+Usa «Limpiar filtros» para volver a la vista completa. Los filtros se pueden combinar. El panel de cobertura lista las 50 provincias y 2 ciudades autónomas. Un 0 no afirma que no existan documentos. Los recuentos de una ficha de archivo, fondo o serie corresponden a la sede que la custodia, no al ámbito territorial de los documentos. Consulta `AVISO-INE.md` para atribución y `INTEGRACION-TOOLKIT.md` para el contrato propuesto.
 
 - Municipio: nombre actual y código INE. El punto histórico puede ser distinto del municipio.
 - Fechas: años de la unidad, rango anual catalogado o inicio sin final verificado. Si no hay cierre, se omite del filtro anual para no insinuar cobertura continua.

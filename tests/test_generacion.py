@@ -1,0 +1,77 @@
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PATTERN = r'<script id="dataset" type="application/json">(.*?)</script>'
+
+
+def run(root, *args):
+    return subprocess.run([sys.executable, 'scripts/generar.py', *args], cwd=root, capture_output=True)
+
+
+class Generacion(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for filename in ('fuentes.json', 'territorios-ine.json', 'buscador.html.in', 'index.html'):
+            shutil.copyfile(ROOT / filename, self.root / filename)
+        (self.root / 'scripts').mkdir()
+        shutil.copyfile(ROOT / 'scripts/generar.py', self.root / 'scripts/generar.py')
+        self.data = self.root / 'fuentes.json'
+        self.html = self.root / 'index.html'
+
+    def test_archivo_versionado_y_datos_coinciden(self):
+        self.assertEqual(run(self.root, '--check').returncode, 0)
+        embedded = re.search(PATTERN, self.html.read_text(encoding='utf-8'), re.S).group(1)
+        self.assertEqual(json.loads(embedded), json.loads(self.data.read_text(encoding='utf-8')))
+
+    def test_datos_editados_fallan_sin_reescribir_y_regenerar_los_refleja(self):
+        old = self.html.read_bytes()
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        rows[0]['nota'] = '</script><p>nota de prueba</p>'
+        self.data.write_text(json.dumps(rows), encoding='utf-8')
+        self.assertEqual(run(self.root, '--check').returncode, 1)
+        self.assertEqual(self.html.read_bytes(), old)
+        self.assertEqual(run(self.root).returncode, 0)
+        self.assertEqual(run(self.root, '--check').returncode, 0)
+        generated = self.html.read_text(encoding='utf-8')
+        self.assertNotIn(rows[0]['nota'], generated)
+        self.assertEqual(json.loads(re.search(PATTERN, generated, re.S).group(1)), rows)
+
+    def test_cobertura_procede_de_fichas_y_conserva_todo_el_marco_ine(self):
+        html = self.html.read_text(encoding='utf-8')
+        content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
+        coverage = {r['codigo']: r for r in json.loads(content.group(1))}
+        self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'02': 1, '03': 3, '04': 1, '16': 1, '18': 2, '30': 4, '47': 1})
+        self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
+
+    def test_html_manual_o_ausente_no_pasa(self):
+        self.html.write_text('edición accidental', encoding='utf-8')
+        self.assertEqual(run(self.root, '--check').returncode, 1)
+        self.html.unlink()
+        self.assertEqual(run(self.root, '--check').returncode, 1)
+        self.assertFalse(self.html.exists())
+
+    def test_plantilla_sin_marcador_o_con_dos_falla(self):
+        template = self.root / 'buscador.html.in'
+        for text in ('', '@@FUENTES_JSON@@\n@@FUENTES_JSON@@'):
+            with self.subTest(text=text):
+                template.write_text(text, encoding='utf-8')
+                self.assertEqual(run(self.root).returncode, 1)
+
+    def test_no_admite_enlace_ajeno_ni_protocolo_inseguro(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        for url in ('https://example.invalid', 'javascript:alert(1)', 'http://archivogeneral.carm.es',
+                    'https://archivogeneral.carm.es@example.invalid'):
+            with self.subTest(url=url):
+                rows[0]['url'] = url
+                self.data.write_text(json.dumps(rows), encoding='utf-8')
+                self.assertEqual(run(self.root).returncode, 1)
