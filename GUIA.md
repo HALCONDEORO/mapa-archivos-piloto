@@ -2,7 +2,17 @@
 
 Descarga `index.html` y ábrelo en tu navegador. La vista funciona sin servidor. Solo abre sitios externos al pulsar los enlaces de las fichas oficiales. No hay sitio desplegado.
 
-`fuentes.json` conserva la muestra estructurada; `index.html` incorpora una copia para funcionar sin conexión. Si se modifica el inventario, actualiza ambos a la vez. No hace falta subir el PDF ni reproducir imágenes o nombres de personas.
+`fuentes.json` es la única fuente editable de datos; `buscador.html.in` es la plantilla de la vista. `index.html` es el resultado generado, autocontenido para abrirlo sin conexión. No edites el resultado a mano.
+
+```sh
+python3 scripts/generar.py
+python3 scripts/generar.py --check
+python3 -m unittest discover -s tests
+```
+
+Después de editar datos o plantilla, incluye el HTML regenerado en la propuesta. `--check` compara el resultado completo byte a byte y falla si falta o no coincide. Para incorporar otro archivo oficial, comprueba los enlaces y añade su dominio en el generador. No subas el PDF ni reproduzcas imágenes o nombres de personas.
+
+Usa «Limpiar filtros» para volver a la vista completa. Los filtros se pueden combinar.
 
 - Municipio: nombre actual y código INE. El punto histórico puede ser distinto del municipio.
 - Fechas: años de la unidad, rango anual catalogado o inicio sin final verificado. Si no hay cierre, se omite del filtro anual para no insinuar cobertura continua.
