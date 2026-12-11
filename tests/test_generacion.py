@@ -20,7 +20,7 @@ class Generacion(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        for filename in ('fuentes.json', 'buscador.html.in', 'index.html'):
+        for filename in ('fuentes.json', 'territorios-ine.json', 'buscador.html.in', 'index.html'):
             shutil.copyfile(ROOT / filename, self.root / filename)
         (self.root / 'scripts').mkdir()
         shutil.copyfile(ROOT / 'scripts/generar.py', self.root / 'scripts/generar.py')
@@ -44,6 +44,14 @@ class Generacion(unittest.TestCase):
         generated = self.html.read_text(encoding='utf-8')
         self.assertNotIn(rows[0]['nota'], generated)
         self.assertEqual(json.loads(re.search(PATTERN, generated, re.S).group(1)), rows)
+
+    def test_cobertura_procede_de_fichas_y_conserva_todo_el_marco_ine(self):
+        html = self.html.read_text(encoding='utf-8')
+        content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
+        coverage = {r['codigo']: r for r in json.loads(content.group(1))}
+        self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'02': 1, '03': 3, '04': 1, '16': 1, '18': 2, '30': 4, '47': 1})
+        self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_html_manual_o_ausente_no_pasa(self):
         self.html.write_text('edición accidental', encoding='utf-8')
