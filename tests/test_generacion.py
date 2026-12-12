@@ -62,6 +62,18 @@ class Generacion(unittest.TestCase):
         self.assertEqual([r['ine'] for r in north if r['ine']], ['20016'] * 3)
         self.assertEqual([r['signatura'] for r in north if r['signatura']], ['ES.01059.AHPA/2.2.2.1'])
 
+    def test_aia_enlaza_la_guia_oficial_sin_promover_acceso_en_linea(self):
+        html = self.html.read_text(encoding='utf-8')
+        embedded = re.search(PATTERN, html, re.S).group(1)
+        aia = [r for r in json.loads(embedded) if r['ine'] == '20016']
+        self.assertEqual(len(aia), 3)
+        self.assertEqual({r['url'] for r in aia}, {
+            'https://artxiboa.mendezmende.org/es/fondos-documentales/parroquias-indizadas.html'})
+        self.assertEqual({r['acceso'] for r in aia}, {'Índice en sala con cita'})
+        self.assertEqual({(r['desde'], r['hasta']) for r in aia}, {
+            ('1634', '1900'), ('1626', '1900'), ('1733', '1900')})
+        self.assertTrue(all(not r['fecha_apta_para_filtro'] for r in aia))
+
     def test_html_manual_o_ausente_no_pasa(self):
         self.html.write_text('edición accidental', encoding='utf-8')
         self.assertEqual(run(self.root, '--check').returncode, 1)
