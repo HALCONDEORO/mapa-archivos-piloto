@@ -12,6 +12,10 @@ TERRITORY_MARK = '@@COBERTURA_JSON@@'
 MUNICIPAL_MARK = '@@MUNICIPIOS_JSON@@'
 HOSTS = {
     'archivogeneral.carm.es',
+    'archena.es',
+    'transparencia.cehegin.es',
+    'archivo.mazarron.es',
+    'www.regmurcia.com',
     'www.archivo.diputacionalicante.es',
     'censoarchivos.cultura.gob.es',
     'archivos.castillalamancha.es',
