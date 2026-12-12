@@ -96,6 +96,9 @@ def render(root=ROOT):
                 or item['ine'] not in towns
                 or item['clase'] not in ('Custodia y consulta', 'Jurisdicción histórica', 'Índice externo')):
             raise ValueError('Orientación municipal no válida')
+        if 'cobertura_indice_url' in item and (item['clase'] != 'Índice externo'
+                                               or item['cobertura_indice_url'] != 'https://genae.org/cobertura/localidad/20'):
+            raise ValueError('URL de cobertura de índice no aprobada')
         context_url = urlsplit(item['url'])
         if context_url.scheme != 'https' or context_url.netloc not in HOSTS:
             raise ValueError('URL de orientación no oficial')

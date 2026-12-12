@@ -55,8 +55,19 @@
     "tipo": "Matrimonios de San Bartolomé",
     "signatura": "",
     "url": "https://genae.org/libro/450",
-    "nota": "Índice de Genae (no es el original ni acredita acceso a imágenes). Su cuadro de cobertura vincula este libro a San Bartolomé de Beniel. No se verificó la signatura ni la custodia del libro original.",
+    "nota": "Índice de Genae (no es el original ni acredita acceso a imágenes). Su cuadro de cobertura vincula este libro a San Bartolomé de Beniel. No se verificó la signatura ni la custodia del libro original. La cobertura general de Genae lista otros libros y su estado de indexación, incluidos los pendientes.",
     "clase": "Índice externo",
-    "fechas_literal": "1822–1840"
+    "fechas_literal": "1822–1840",
+    "cobertura_indice_url": "https://genae.org/cobertura/localidad/20"
+  },
+  {
+    "ine": "30901",
+    "municipio": "Santomera",
+    "tipo": "Índice parroquial de Nuestra Señora del Rosario",
+    "signatura": "",
+    "url": "https://genae.org/cobertura/localidad/89",
+    "nota": "La cobertura de Genae enumera libros de bautismos, matrimonios y defunciones y distingue los indexados de los pendientes o en revisión. No certifica continuidad, custodia del libro ni acceso a imágenes.",
+    "clase": "Índice externo",
+    "fechas_literal": ""
   }
 ]
