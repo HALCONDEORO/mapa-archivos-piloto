@@ -17,6 +17,7 @@ HOSTS = {
     'archivo.murcia.es',
     'genae.org',
     'www.alicante.es',
+    'www.almoradi.es',
     'archivodiocesano.com',
     'www.boe.es',
     'losalcazares.es',
