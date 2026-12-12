@@ -104,6 +104,13 @@ class Generacion(unittest.TestCase):
         self.data.write_text(json.dumps(rows), encoding='utf-8')
         self.assertIn(b'ausente', run(self.root).stderr)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node necesario para validar JavaScript generado')
+    def test_javascript_generado_es_sintacticamente_valido(self):
+        html = self.html.read_text(encoding='utf-8')
+        script = re.search(r'<script>(.*?)</script>', html, re.S).group(1)
+        result = subprocess.run(['node', '--check'], input=script, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_html_manual_o_ausente_no_pasa(self):
         self.html.write_text('edición accidental', encoding='utf-8')
         self.assertEqual(run(self.root, '--check').returncode, 1)
