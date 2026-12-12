@@ -34,6 +34,11 @@ def render(root=ROOT):
         url = urlsplit(row['url'])
         if url.scheme != 'https' or url.netloc not in HOSTS:
             raise ValueError('URL fuera de los archivos oficiales del piloto')
+        if row.get('estado_enlace') == 'aviso_certificado':
+            if row.get('alternativa_url') not in {
+                    'https://censoarchivos.cultura.gob.es/CensoGuia/fondoDetail.htm?id=607501',
+                    'https://www.diputacionalicante.es/areas/archivo-diputacion/'} or not row.get('alternativa_etiqueta'):
+                raise ValueError('Alternativa oficial no aprobada para el aviso de certificado')
     territorial = json.loads((root / 'territorios-ine.json').read_text(encoding='utf-8'))
     expected_codes = {f'{n:02}' for n in range(1, 53)}
     if set(territorial['territorios']) != expected_codes:
