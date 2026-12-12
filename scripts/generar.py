@@ -14,6 +14,7 @@ CONTEXT_MARK = '@@CONTEXTO_JSON@@'
 HOSTS = {
     'archivogeneral.carm.es',
     'archena.es',
+    'genae.org',
     'www.alicante.es',
     'archivodiocesano.com',
     'www.boe.es',
@@ -92,7 +93,7 @@ def render(root=ROOT):
                 or any(not isinstance(item.get(k), str) for k in
                        ('ine', 'municipio', 'tipo', 'signatura', 'url', 'nota', 'clase', 'fechas_literal'))
                 or item['ine'] not in towns
-                or item['clase'] not in ('Custodia y consulta', 'Jurisdicción histórica')):
+                or item['clase'] not in ('Custodia y consulta', 'Jurisdicción histórica', 'Índice externo')):
             raise ValueError('Orientación municipal no válida')
         context_url = urlsplit(item['url'])
         if context_url.scheme != 'https' or context_url.netloc not in HOSTS:
