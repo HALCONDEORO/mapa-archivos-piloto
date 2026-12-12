@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 152, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 153, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -132,7 +132,7 @@ class Generacion(unittest.TestCase):
     def test_contexto_legal_y_de_custodia_no_entra_en_recuentos(self):
         rows = {r['signatura']: r for r in json.loads(self.data.read_text(encoding='utf-8'))}
         context = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(context), 5)
+        self.assertEqual(len(context), 6)
         self.assertTrue(all(r['signatura'] not in rows or not r['signatura'] for r in context))
         self.assertFalse(any(r['ine'] == '30902' for r in rows.values()))
         self.assertEqual(rows['ES.30033.AM/1']['nivel'], 'Fondo')
@@ -149,6 +149,18 @@ class Generacion(unittest.TestCase):
         self.assertEqual([r['ine'] for r in lot], ['', '03014', ''])
         self.assertEqual([r['nivel'] for r in lot], ['Fondo', 'Guía de fondos', 'Guía de sección'])
         self.assertTrue(all(not r['fecha_apta_para_filtro'] and not r['desde'] and not r['hasta'] for r in lot))
+
+    def test_mazarron_directo_y_beniel_externo_no_se_promueven_a_imagenes(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        matches = [r for r in rows if r['ine'] == '30026' and r['serie'] == 'Padrones de vecindario']
+        self.assertEqual(len(matches), 1)
+        self.assertEqual((matches[0]['signatura'], matches[0]['desde'], matches[0]['hasta'], matches[0]['acceso']),
+                         ('LEG 386 Nº1', '1787', '1787', 'Solo ficha'))
+        self.assertFalse(any(r['ine'] == '30010' and r['serie'].startswith('Matrimonios') for r in rows))
+        context = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
+        beniel, = [r for r in context if r['ine'] == '30010']
+        self.assertEqual((beniel['clase'], beniel['fechas_literal']), ('Índice externo', '1822–1840'))
+        self.assertIn('ni acredita acceso a imágenes', beniel['nota'])
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
