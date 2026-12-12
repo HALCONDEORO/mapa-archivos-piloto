@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 MARK = '@@FUENTES_JSON@@'
 TERRITORY_MARK = '@@COBERTURA_JSON@@'
+MUNICIPAL_MARK = '@@MUNICIPIOS_JSON@@'
 HOSTS = {
     'archivogeneral.carm.es',
     'www.archivo.diputacionalicante.es',
@@ -44,7 +45,19 @@ def render(root=ROOT):
     if set(territorial['territorios']) != expected_codes:
         raise ValueError('La relación territorial debe contener los 52 códigos INE')
     counts = dict.fromkeys(territorial['territorios'], 0)
+    directory = json.loads((root / 'municipios-ine-03-30.json').read_text(encoding='utf-8'))
+    towns = directory['municipios']
+    town_counts = dict.fromkeys(towns, 0)
+    if ({p: sum(k.startswith(p) for k in towns) for p in ('03', '30')} != {'03': 141, '30': 45}
+            or len(towns) != 186 or any(len(k) != 5 or not k.isascii() or not k.isdigit()
+                                       or not isinstance(n, str) or not n.strip() for k, n in towns.items())):
+        raise ValueError('Marco municipal inválido: se esperan 141 códigos de Alicante y 45 de Murcia')
+    seen = set()
     for row in rows:
+        key = (row['archivo'], row['url'], row['serie'], row['signatura'])
+        if key in seen:
+            raise ValueError('Referencia repetida en el catálogo')
+        seen.add(key)
         code, municipality = row.get('codigo_territorio'), row.get('ine')
         if code not in counts:
             raise ValueError('Código territorial INE inválido')
@@ -52,17 +65,23 @@ def render(root=ROOT):
                              or not municipality.isascii() or not municipality.isdigit()
                              or municipality[:2] != code):
             raise ValueError('Código municipal INE incompatible con el territorio')
+        if municipality and code in ('03', '30'):
+            if municipality not in town_counts:
+                raise ValueError('Código municipal ausente en la relación oficial INE')
+            town_counts[municipality] += 1
         counts[code] += 1
     coverage = [dict(codigo=k, territorio=v, fichas=counts[k],
                      estado='Muestra parcial' if counts[k] else 'Sin fichas en este corte')
                 for k, v in territorial['territorios'].items()]
+    municipal = [dict(codigo=k, municipio=v, fichas=town_counts[k]) for k, v in towns.items()]
     template = (root / 'buscador.html.in').read_text(encoding='utf-8')
-    if template.count(MARK) != 1 or template.count(TERRITORY_MARK) != 1:
+    if any(template.count(marker) != 1 for marker in (MARK, TERRITORY_MARK, MUNICIPAL_MARK)):
         raise ValueError('La plantilla debe contener exactamente un marcador de datos')
     # Evita, entre otros casos, que un valor de datos pueda cerrar el bloque JSON.
     embedded = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     coverage_json = json.dumps(coverage, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
-    return template.replace(MARK, embedded).replace(TERRITORY_MARK, coverage_json).encode('utf-8')
+    municipal_json = json.dumps(municipal, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    return template.replace(MARK, embedded).replace(TERRITORY_MARK, coverage_json).replace(MUNICIPAL_MARK, municipal_json).encode('utf-8')
 
 
 def main():
