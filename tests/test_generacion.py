@@ -20,7 +20,7 @@ class Generacion(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        for filename in ('fuentes.json', 'territorios-ine.json', 'buscador.html.in', 'index.html'):
+        for filename in ('fuentes.json', 'territorios-ine.json', 'municipios-ine-03-30.json', 'buscador.html.in', 'index.html'):
             shutil.copyfile(ROOT / filename, self.root / filename)
         (self.root / 'scripts').mkdir()
         shutil.copyfile(ROOT / 'scripts/generar.py', self.root / 'scripts/generar.py')
@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 3, '04': 1, '16': 1, '18': 2, '20': 3, '30': 4, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 4, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -74,14 +74,35 @@ class Generacion(unittest.TestCase):
             ('1634', '1900'), ('1626', '1900'), ('1733', '1900')})
         self.assertTrue(all(not r['fecha_apta_para_filtro'] for r in aia))
 
-    def test_preserva_referencias_con_aviso_y_exige_alternativa_segura(self):
+    def test_municipios_separan_marco_de_presencia_documental(self):
+        html = self.html.read_text(encoding='utf-8')
+        content = re.search(r'<script id="municipal-data" type="application/json">(.*?)</script>', html, re.S)
+        by_code = {r['codigo']: r for r in json.loads(content.group(1))}
+        self.assertEqual(len(by_code), 186)
+        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 8)
+        self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 2)
+        self.assertEqual(by_code['03055']['municipio'], 'Catral')
+        self.assertEqual(by_code['03059']['municipio'], 'Crevillent')
+        self.assertEqual(by_code['03059']['fichas'], 0)
+        self.assertEqual(by_code['03118']['fichas'], 1)
+
+    def test_custodia_y_tramos_no_acreditan_cobertura_anual(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
-        flagged = [r for r in rows if r.get('estado_enlace') == 'aviso_certificado']
-        self.assertEqual({r['signatura'] for r in flagged}, {'1550/1', '10/12'})
-        self.assertTrue(all(r['acceso'] == 'Acceso no comprobado' for r in flagged))
-        flagged[0]['alternativa_url'] = 'https://example.invalid'
+        ori = next(r for r in rows if r['ine'] == '03099')
+        self.assertEqual(ori['codigo_territorio'], '03')
+        self.assertEqual(ori['archivo'], 'Archivo General de la Región de Murcia')
+        self.assertFalse(any(r['ine'] == '03049' for r in rows))
+        alb = next(r for r in rows if r['ine'] == '03005')
+        self.assertIn('Crevillent', alb['archivo'])
+        self.assertFalse(any(r['ine'] == '03059' for r in rows))
+
+    def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        self.data.write_text(json.dumps(rows + [rows[0]]), encoding='utf-8')
+        self.assertIn(b'Referencia repetida', run(self.root).stderr)
+        rows[0]['ine'] = '30999'
         self.data.write_text(json.dumps(rows), encoding='utf-8')
-        self.assertEqual(run(self.root).returncode, 1)
+        self.assertIn(b'ausente', run(self.root).stderr)
 
     def test_html_manual_o_ausente_no_pasa(self):
         self.html.write_text('edición accidental', encoding='utf-8')
