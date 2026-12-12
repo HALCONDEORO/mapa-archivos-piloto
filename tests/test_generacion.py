@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 152, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 152, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -79,7 +79,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="municipal-data" type="application/json">(.*?)</script>', html, re.S)
         by_code = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(len(by_code), 186)
-        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 8)
+        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 9)
         self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 44)
         self.assertEqual(by_code['03055']['municipio'], 'Catral')
         self.assertEqual(by_code['03059']['municipio'], 'Crevillent')
@@ -140,6 +140,15 @@ class Generacion(unittest.TestCase):
         self.assertEqual(santomera['fechas_literal_catalogo'], '[1786]')
         self.assertIn('Ayuntamiento de Murcia', santomera['nota'])
         self.assertFalse(santomera['fecha_apta_para_filtro'])
+
+    def test_tres_referencias_alicantinas_no_son_tres_municipios_ni_unidades(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        lot = [r for r in rows if r['punto'] in {'Archivo Histórico Provincial de Alicante',
+                                                'Archivo Municipal de Alicante', 'Archivo Histórico Diocesano de Orihuela'}]
+        self.assertEqual(len(lot), 3)
+        self.assertEqual([r['ine'] for r in lot], ['', '03014', ''])
+        self.assertEqual([r['nivel'] for r in lot], ['Fondo', 'Guía de fondos', 'Guía de sección'])
+        self.assertTrue(all(not r['fecha_apta_para_filtro'] and not r['desde'] and not r['hasta'] for r in lot))
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
