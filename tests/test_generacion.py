@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 46, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 145, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -105,6 +105,17 @@ class Generacion(unittest.TestCase):
         self.assertTrue(all(r['fecha_apta_para_filtro'] and r['desde'] == r['hasta'] == '1922'
                             and r['acceso'] != 'Imágenes abiertas' for r in census))
         self.assertEqual({r['ine'] for r in census} & {'30033', '30901', '30902'}, set())
+
+    def test_quintas_y_amillaramientos_no_confunden_inventario_serie_e_imagenes(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        lote = [r for r in rows if r['serie'] in {'Quintas: expediente general', 'Quintas', 'Amillaramientos'}]
+        self.assertEqual(len(lote), 99)
+        by_access = {a: sum(r['acceso'] == a for r in lote) for a in ['Unidad en inventario', 'Solo ficha', 'Serie descrita']}
+        self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 2, 'Serie descrita': 6})
+        self.assertEqual(sum(r['fecha_apta_para_filtro'] for r in lote), 93)
+        self.assertTrue(all(not r['desde'] and not r['hasta'] for r in lote if r['nivel'] == 'Serie'))
+        self.assertTrue(all('no ficha individual' in r['etiqueta_enlace'] for r in lote if r['acceso'] != 'Solo ficha'))
+        self.assertEqual({r['ine'] for r in lote} & {'30033', '30901', '30902'}, set())
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
