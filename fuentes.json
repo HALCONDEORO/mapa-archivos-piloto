@@ -4084,5 +4084,28 @@
     "fecha_apta_para_filtro": false,
     "archivo": "Archivo Histórico Diocesano de Orihuela",
     "etiqueta_enlace": "Abrir guía oficial"
+  },
+  {
+    "municipio": "Mazarrón",
+    "ine": "30026",
+    "punto": "Mazarrón",
+    "serie": "Padrones de vecindario",
+    "desde": "1787",
+    "hasta": "1787",
+    "nivel": "Unidad",
+    "signatura": "LEG 386 Nº1",
+    "acceso": "Solo ficha",
+    "url": "https://archivo.mazarron.es/index.php/padr-n-de-los-vecinos-de-la-villa-de-mazarr-n-y-su-partido-distribuido-por-parroquias-y-casas-y-con-expresi-n-del-estado-profesi-n-y-edad",
+    "nota": "La ficha municipal describe un padrón de la villa y su partido, por parroquias y casas, con diligencias de elaboración. No se comprobaron páginas ni folios. Carmesí referencia la misma unidad como AMMA LEG-386-N-01.",
+    "fecha_cotejo": "2026-12-12",
+    "precision_fecha": "año_de_la_unidad",
+    "provincia": "Murcia",
+    "siguiente_paso": "Consulta la ficha municipal y pregunta al archivo por el padrón y sus folios.",
+    "codigo_territorio": "30",
+    "relacion_territorial": "villa y partido de Mazarrón según el título histórico; no equivale al municipio actual",
+    "fecha_apta_para_filtro": true,
+    "archivo": "Archivo Municipal de Mazarrón",
+    "etiqueta_enlace": "Abrir ficha municipal del padrón",
+    "fechas_literal_catalogo": "1787/1787-03-28"
   }
 ]

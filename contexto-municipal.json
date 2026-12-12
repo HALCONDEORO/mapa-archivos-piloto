@@ -48,5 +48,15 @@
     "nota": "El directorio y las normas municipales identifican la vía y distinguen acceso restringido; no acreditan unidad histórica de padrón. Para contextos previos, ver San Javier o Torre Pacheco según ubicación.",
     "clase": "Custodia y consulta",
     "fechas_literal": ""
+  },
+  {
+    "ine": "30010",
+    "municipio": "Beniel",
+    "tipo": "Matrimonios de San Bartolomé",
+    "signatura": "",
+    "url": "https://genae.org/libro/450",
+    "nota": "Índice de Genae (no es el original ni acredita acceso a imágenes). Su cuadro de cobertura vincula este libro a San Bartolomé de Beniel. No se verificó la signatura ni la custodia del libro original.",
+    "clase": "Índice externo",
+    "fechas_literal": "1822–1840"
   }
 ]
