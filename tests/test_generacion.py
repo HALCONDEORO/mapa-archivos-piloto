@@ -132,7 +132,7 @@ class Generacion(unittest.TestCase):
     def test_contexto_legal_y_de_custodia_no_entra_en_recuentos(self):
         rows = {r['signatura']: r for r in json.loads(self.data.read_text(encoding='utf-8'))}
         context = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(context), 6)
+        self.assertEqual(len(context), 7)
         self.assertTrue(all(r['signatura'] not in rows or not r['signatura'] for r in context))
         self.assertFalse(any(r['ine'] == '30902' for r in rows.values()))
         self.assertEqual(rows['ES.30033.AM/1']['nivel'], 'Fondo')
@@ -172,6 +172,22 @@ class Generacion(unittest.TestCase):
         self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 12)
         self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 8)
         self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 3)
+
+    def test_cobertura_parroquial_es_orientacion_y_no_duplica_beniel(self):
+        path = self.data.parent / 'contexto-municipal.json'
+        context = json.loads(path.read_text(encoding='utf-8'))
+        beniel, = [r for r in context if r['ine'] == '30010']
+        self.assertEqual(beniel['url'], 'https://genae.org/libro/450')
+        self.assertEqual(beniel['cobertura_indice_url'], 'https://genae.org/cobertura/localidad/20')
+        santomera, = [r for r in context if r['ine'] == '30901' and r['clase'] == 'Índice externo']
+        self.assertEqual(santomera['url'], 'https://genae.org/cobertura/localidad/89')
+        self.assertIn('ni acceso a imágenes', santomera['nota'])
+        self.assertNotIn('genae.org', self.data.read_text(encoding='utf-8'))
+        beniel['cobertura_indice_url'] = 'https://example.invalid/'
+        path.write_text(json.dumps(context), encoding='utf-8')
+        result = run(self.root)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('cobertura de índice no aprobada', result.stderr.decode())
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
