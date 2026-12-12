@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 153, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 166, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -161,6 +161,17 @@ class Generacion(unittest.TestCase):
         beniel, = [r for r in context if r['ine'] == '30010']
         self.assertEqual((beniel['clase'], beniel['fechas_literal']), ('Índice externo', '1822–1840'))
         self.assertIn('ni acredita acceso a imágenes', beniel['nota'])
+
+    def test_padrones_de_murcia_conservan_productor_y_toponimos_sin_duplicados(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        lot = [r for r in rows if r.get('toponimos_historicos')]
+        self.assertEqual({r['signatura'] for r in lot},
+                         {f'PH {n}' for n in (3, 7, 12, 29, 44, 47, 68, 72, 80, 87, 102, 133, 152)})
+        self.assertEqual(len(lot), 13)
+        self.assertTrue(all(r['ine'] == '30030' and 'Ayuntamiento de Murcia' in r['relacion_territorial'] for r in lot))
+        self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 12)
+        self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 8)
+        self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 3)
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
