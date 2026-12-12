@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 4, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 46, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -80,7 +80,7 @@ class Generacion(unittest.TestCase):
         by_code = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(len(by_code), 186)
         self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 8)
-        self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 2)
+        self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 42)
         self.assertEqual(by_code['03055']['municipio'], 'Catral')
         self.assertEqual(by_code['03059']['municipio'], 'Crevillent')
         self.assertEqual(by_code['03059']['fichas'], 0)
@@ -95,6 +95,16 @@ class Generacion(unittest.TestCase):
         alb = next(r for r in rows if r['ine'] == '03005')
         self.assertIn('Crevillent', alb['archivo'])
         self.assertFalse(any(r['ine'] == '03059' for r in rows))
+
+    def test_censo_electoral_distingue_inventario_y_ficha_directa(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        census = [r for r in rows if r['serie'] == 'Censo electoral']
+        self.assertEqual(len(census), 42)
+        self.assertEqual(len({r['ine'] for r in census}), 42)
+        self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in census), 39)
+        self.assertTrue(all(r['fecha_apta_para_filtro'] and r['desde'] == r['hasta'] == '1922'
+                            and r['acceso'] != 'Imágenes abiertas' for r in census))
+        self.assertEqual({r['ine'] for r in census} & {'30033', '30901', '30902'}, set())
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
