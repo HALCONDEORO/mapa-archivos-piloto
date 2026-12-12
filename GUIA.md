@@ -18,4 +18,6 @@ Usa «Limpiar filtros» para volver a la vista completa. Los filtros se pueden c
 - Fechas: años de la unidad, rango anual catalogado o inicio sin final verificado. Si no hay cierre, se omite del filtro anual para no insinuar cobertura continua.
 - Nivel: libro, unidad o fondo. Un fondo no cuenta como un libro. La signatura y el enlace oficial identifican lo que sí se pudo comprobar.
 - Acceso: imágenes abiertas en el cotejo, visor o descarga enlazados sin verificar imágenes, o solo ficha. «Solo ficha» no significa que el documento no exista: para verlo, consulta al archivo.
-- Cotejo: 11 de diciembre de 2026. La muestra no demuestra que estén todos los archivos, series o años de los municipios.
+- Cotejo: 11 y 12 de diciembre de 2026. Un rango de índice no implica cobertura anual comprobada; una guía o consulta con cita no equivale a imágenes abiertas. La muestra no demuestra que estén todos los archivos, series o años de los municipios.
+
+PARES: Ministerio de Cultura, Archivo Histórico Provincial de Álava, ES.01059.AHPA/2.2.2.1, [ficha oficial](https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/3539430), consulta 12/12/2026. [Condiciones de reutilización](https://pares.cultura.gob.es/comunes/aviso-legal.html). No se reproducen imágenes, índices nominales ni textos de catálogo. Los apuntes son descripciones propias, no avales de los archivos.

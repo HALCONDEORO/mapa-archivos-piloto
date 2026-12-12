@@ -16,6 +16,11 @@ HOSTS = {
     'archivos.castillalamancha.es',
     'www.juntadeandalucia.es',
     'pares.cultura.gob.es',
+    'internet.ahdv-geah.org',
+    'artxiboa.mendezmende.org',
+    'agn.navarra.es',
+    'iglesianavarra.org',
+    'aheb.albadoc.com',
 }
 
 
