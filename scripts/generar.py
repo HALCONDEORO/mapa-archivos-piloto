@@ -14,6 +14,7 @@ CONTEXT_MARK = '@@CONTEXTO_JSON@@'
 HOSTS = {
     'archivogeneral.carm.es',
     'archena.es',
+    'archivo.murcia.es',
     'genae.org',
     'www.alicante.es',
     'archivodiocesano.com',
