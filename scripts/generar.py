@@ -10,9 +10,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MARK = '@@FUENTES_JSON@@'
 TERRITORY_MARK = '@@COBERTURA_JSON@@'
 MUNICIPAL_MARK = '@@MUNICIPIOS_JSON@@'
+CONTEXT_MARK = '@@CONTEXTO_JSON@@'
 HOSTS = {
     'archivogeneral.carm.es',
     'archena.es',
+    'www.boe.es',
+    'losalcazares.es',
     'www.aledo.es',
     'transparencia.cehegin.es',
     'archivo.mazarron.es',
@@ -79,14 +82,28 @@ def render(root=ROOT):
                      estado='Muestra parcial' if counts[k] else 'Sin fichas en este corte')
                 for k, v in territorial['territorios'].items()]
     municipal = [dict(codigo=k, municipio=v, fichas=town_counts[k]) for k, v in towns.items()]
+    context = json.loads((root / 'contexto-municipal.json').read_text(encoding='utf-8'))
+    if not isinstance(context, list):
+        raise ValueError('contexto-municipal.json debe contener una lista')
+    for item in context:
+        if (not isinstance(item, dict)
+                or any(not isinstance(item.get(k), str) for k in
+                       ('ine', 'municipio', 'tipo', 'signatura', 'url', 'nota', 'clase', 'fechas_literal'))
+                or item['ine'] not in towns
+                or item['clase'] not in ('Custodia y consulta', 'Jurisdicción histórica')):
+            raise ValueError('Orientación municipal no válida')
+        context_url = urlsplit(item['url'])
+        if context_url.scheme != 'https' or context_url.netloc not in HOSTS:
+            raise ValueError('URL de orientación no oficial')
     template = (root / 'buscador.html.in').read_text(encoding='utf-8')
-    if any(template.count(marker) != 1 for marker in (MARK, TERRITORY_MARK, MUNICIPAL_MARK)):
+    if any(template.count(marker) != 1 for marker in (MARK, TERRITORY_MARK, MUNICIPAL_MARK, CONTEXT_MARK)):
         raise ValueError('La plantilla debe contener exactamente un marcador de datos')
     # Evita, entre otros casos, que un valor de datos pueda cerrar el bloque JSON.
     embedded = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     coverage_json = json.dumps(coverage, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     municipal_json = json.dumps(municipal, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
-    return template.replace(MARK, embedded).replace(TERRITORY_MARK, coverage_json).replace(MUNICIPAL_MARK, municipal_json).encode('utf-8')
+    context_json = json.dumps(context, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    return template.replace(MARK, embedded).replace(TERRITORY_MARK, coverage_json).replace(MUNICIPAL_MARK, municipal_json).replace(CONTEXT_MARK, context_json).encode('utf-8')
 
 
 def main():
