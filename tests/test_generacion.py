@@ -74,6 +74,15 @@ class Generacion(unittest.TestCase):
             ('1634', '1900'), ('1626', '1900'), ('1733', '1900')})
         self.assertTrue(all(not r['fecha_apta_para_filtro'] for r in aia))
 
+    def test_preserva_referencias_con_aviso_y_exige_alternativa_segura(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        flagged = [r for r in rows if r.get('estado_enlace') == 'aviso_certificado']
+        self.assertEqual({r['signatura'] for r in flagged}, {'1550/1', '10/12'})
+        self.assertTrue(all(r['acceso'] == 'Acceso no comprobado' for r in flagged))
+        flagged[0]['alternativa_url'] = 'https://example.invalid'
+        self.data.write_text(json.dumps(rows), encoding='utf-8')
+        self.assertEqual(run(self.root).returncode, 1)
+
     def test_html_manual_o_ausente_no_pasa(self):
         self.html.write_text('edición accidental', encoding='utf-8')
         self.assertEqual(run(self.root, '--check').returncode, 1)
