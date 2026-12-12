@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 280" role="img" aria-labelledby="title desc">
+<title id="title">From a place and time to the archive</title><desc id="desc">An illustrated route from a map pin to a catalogue card and an open archive book. This is a workflow, not a coverage map.</desc>
+<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 0H28M0 0V28" fill="none" stroke="#cfdfd7" stroke-width="1"/></pattern></defs>
+<rect x="1" y="1" width="838" height="278" rx="24" fill="#f5f7f0" stroke="#bfd1c7" stroke-width="2"/><rect x="16" y="16" width="808" height="248" rx="14" fill="url(#grid)"/>
+<path d="M228 128H321m198 0h93" stroke="#508679" stroke-width="4" stroke-dasharray="5 10" stroke-linecap="round"/>
+<path d="m308 121 13 7-13 7m291-14 13 7-13 7" fill="none" stroke="#508679" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#fcfdf8" stroke="#21594d" stroke-width="3" stroke-linejoin="round"><path d="m70 86 47-14 49 16 44-14v98l-44 14-49-16-47 14Z"/><path d="M117 72v98m49-82v98" fill="none"/><path d="M121 113a22 22 0 0 1 44 0c0 17-22 40-22 40s-22-23-22-40Z" fill="#8ab8a0"/><circle cx="143" cy="113" r="7"/>
+<rect x="356" y="83" width="127" height="97" rx="10"/><path d="M356 107h127m-110-12h20m16 28h55m-55 16h44m-44 16h52" fill="none" stroke-linecap="round"/><rect x="370" y="120" width="27" height="41" rx="4" fill="#8ab8a0"/>
+<path d="M648 91q29-9 54 9 25-18 55-9v74q-30-8-55 10-25-18-54-10Z"/><path d="M702 100v75m-38-62q14-1 24 6m-24 10q14-1 24 6m27-16q10-7 25-6m-25 22q10-7 25-6" fill="none" stroke-linecap="round"/></g>
+<g font-family="system-ui,sans-serif" font-size="25" font-weight="650" text-anchor="middle" fill="#173b34"><text x="140" y="226">Place and time</text><text x="420" y="226">Archive reference</text><text x="702" y="226">How to consult it</text></g>
+</svg>
