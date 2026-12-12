@@ -13,6 +13,7 @@ MUNICIPAL_MARK = '@@MUNICIPIOS_JSON@@'
 HOSTS = {
     'archivogeneral.carm.es',
     'archena.es',
+    'www.aledo.es',
     'transparencia.cehegin.es',
     'archivo.mazarron.es',
     'www.regmurcia.com',
