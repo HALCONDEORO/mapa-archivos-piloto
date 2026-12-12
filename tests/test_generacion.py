@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 167, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 11, '04': 1, '16': 1, '18': 2, '20': 3, '30': 170, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -172,6 +172,22 @@ class Generacion(unittest.TestCase):
         self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 12)
         self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 9)
         self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 3)
+
+    def test_carmesi_beniel_usa_fichas_individuales_y_no_supone_imagenes(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        expected = {'AMB 1/1': ('1834', '7718'), 'AMB 1/4': ('1849', '7721'), 'AMB 215-1': ('1901', '8013')}
+        records = [r for r in rows if r['signatura'] in expected]
+        self.assertEqual(len(records), len(expected))
+        self.assertEqual(set(r['signatura'] for r in records), set(expected))
+        for row in records:
+            year, identifier = expected[row['signatura']]
+            with self.subTest(reference=row['signatura']):
+                self.assertEqual((row['ine'], row['nivel'], row['desde'], row['hasta']), ('30010', 'Unidad', year, year))
+                self.assertEqual(row['acceso'], 'Visor o descarga enlazados')
+                self.assertTrue(row['fecha_apta_para_filtro'])
+                self.assertIn(f'id={identifier}&', row['url'])
+                self.assertIn('No se abrieron imágenes', row['nota'])
+                self.assertEqual('Digitalización Proyecto Carmesí' in row['nota'], row['signatura'] != 'AMB 215-1')
 
     def test_fichas_santomera_separan_enlace_al_visor_imagen_y_fecha_atribuida(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
