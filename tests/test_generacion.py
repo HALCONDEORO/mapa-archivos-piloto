@@ -20,7 +20,7 @@ class Generacion(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        for filename in ('fuentes.json', 'territorios-ine.json', 'municipios-ine-03-30.json', 'buscador.html.in', 'index.html'):
+        for filename in ('fuentes.json', 'territorios-ine.json', 'municipios-ine-03-30.json', 'buscador.html.in', 'index.html', 'contexto-municipal.json'):
             shutil.copyfile(ROOT / filename, self.root / filename)
         (self.root / 'scripts').mkdir()
         shutil.copyfile(ROOT / 'scripts/generar.py', self.root / 'scripts/generar.py')
@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 149, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 8, '04': 1, '16': 1, '18': 2, '20': 3, '30': 152, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -80,7 +80,7 @@ class Generacion(unittest.TestCase):
         by_code = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(len(by_code), 186)
         self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 8)
-        self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 42)
+        self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 44)
         self.assertEqual(by_code['03055']['municipio'], 'Catral')
         self.assertEqual(by_code['03059']['municipio'], 'Crevillent')
         self.assertEqual(by_code['03059']['fichas'], 0)
@@ -128,6 +128,18 @@ class Generacion(unittest.TestCase):
         self.assertNotIn('DIP,3995', rows)
         self.assertEqual(rows['HACIENDA,3835/1']['acceso'], 'Visor o descarga enlazados')
         self.assertEqual(rows['DIP,7457/13']['acceso'], 'Solo ficha')
+
+    def test_contexto_legal_y_de_custodia_no_entra_en_recuentos(self):
+        rows = {r['signatura']: r for r in json.loads(self.data.read_text(encoding='utf-8'))}
+        context = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(context), 5)
+        self.assertTrue(all(r['signatura'] not in rows or not r['signatura'] for r in context))
+        self.assertFalse(any(r['ine'] == '30902' for r in rows.values()))
+        self.assertEqual(rows['ES.30033.AM/1']['nivel'], 'Fondo')
+        santomera = rows['AMMU LEG-1060-N-2-1']
+        self.assertEqual(santomera['fechas_literal_catalogo'], '[1786]')
+        self.assertIn('Ayuntamiento de Murcia', santomera['nota'])
+        self.assertFalse(santomera['fecha_apta_para_filtro'])
 
     def test_rechaza_duplicados_y_codigos_que_no_figuran_en_ine(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))

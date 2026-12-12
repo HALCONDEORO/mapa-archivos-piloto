@@ -1,0 +1,52 @@
+[
+  {
+    "ine": "30033",
+    "municipio": "Puerto Lumbreras",
+    "tipo": "Archivo municipal",
+    "signatura": "ES. 30033. AM",
+    "url": "https://censoarchivos.cultura.gob.es/CensoGuia/archivodetail.htm?id=48152",
+    "nota": "No acredita unidades ni imágenes.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": ""
+  },
+  {
+    "ine": "30033",
+    "municipio": "Puerto Lumbreras",
+    "tipo": "Expediente de segregación",
+    "signatura": "DIP,1122/1",
+    "url": "https://archivogeneral.carm.es/archivoGeneral/arg.detalle_documento?idDetalle=2370609",
+    "nota": "Fecha del expediente, no la de constitución municipal.",
+    "clase": "Jurisdicción histórica",
+    "fechas_literal": "1952"
+  },
+  {
+    "ine": "30901",
+    "municipio": "Santomera",
+    "tipo": "Jurisdicción histórica",
+    "signatura": "BOE-A-1978-26813",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1978-26813",
+    "nota": "Segregación de Santomera y Matanzas del municipio de Murcia.",
+    "clase": "Jurisdicción histórica",
+    "fechas_literal": "1978"
+  },
+  {
+    "ine": "30902",
+    "municipio": "Los Alcázares",
+    "tipo": "Jurisdicción histórica",
+    "signatura": "BOE-A-1989-23069",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1989-23069",
+    "nota": "Con efectos al 17/10/1983; buscar antes en San Javier/Torre-Pacheco según lugar. El decreto de 1983 fue anulado.",
+    "clase": "Jurisdicción histórica",
+    "fechas_literal": "1989"
+  },
+  {
+    "ine": "30902",
+    "municipio": "Los Alcázares",
+    "tipo": "Archivo municipal",
+    "signatura": "",
+    "url": "https://losalcazares.es/directorio/archivo-municipal/",
+    "nota": "El directorio y las normas municipales identifican la vía y distinguen acceso restringido; no acreditan unidad histórica de padrón. Para contextos previos, ver San Javier o Torre Pacheco según ubicación.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": ""
+  }
+]
