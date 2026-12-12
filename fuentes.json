@@ -3994,7 +3994,10 @@
     "fecha_apta_para_filtro": false,
     "archivo": "Archivo Municipal de Murcia",
     "etiqueta_enlace": "Abrir fuente oficial",
-    "fechas_literal_catalogo": "[1786]"
+    "fechas_literal_catalogo": "[1786]",
+    "toponimos_historicos": [
+      "Santomera"
+    ]
   },
   {
     "municipio": "Puerto Lumbreras",
@@ -4168,9 +4171,34 @@
     "hasta": "1879",
     "nivel": "Unidad",
     "signatura": "PH 12",
+    "acceso": "Imágenes abiertas",
+    "url": "https://archivo.murcia.es/fondos/viewer.vm?id=1445586&view=archivo&lang=es",
+    "nota": "Ámbito según inventario del Archivo Municipal de Murcia: Santomera, Santiago y Zaraiche, Santa Cruz y San Benito. La unidad fue producida por el Ayuntamiento de Murcia. En el visor se comprobó el índice por inicial del nombre de pila de quien encabeza el hogar en la vista 2 y el comienzo del Partido de Santomera en la vista 3, folio 1. No se comprobó la cobertura completa.",
+    "fecha_cotejo": "2026-12-12",
+    "precision_fecha": "año_de_la_unidad",
+    "provincia": "Murcia",
+    "siguiente_paso": "Abre el visor; la vista 2 orienta la búsqueda por la inicial del nombre de pila y la vista 3 abre el Partido de Santomera.",
+    "codigo_territorio": "30",
+    "relacion_territorial": "productor Ayuntamiento de Murcia; topónimos históricos según inventario",
+    "fecha_apta_para_filtro": true,
+    "archivo": "Archivo Municipal de Murcia",
+    "etiqueta_enlace": "Abrir visor del padrón",
+    "toponimos_historicos": [
+      "Santomera"
+    ]
+  },
+  {
+    "municipio": "Murcia",
+    "ine": "30030",
+    "punto": "Santomera",
+    "serie": "Padrones de habitantes",
+    "desde": "1885",
+    "hasta": "1885",
+    "nivel": "Unidad",
+    "signatura": "PH 28",
     "acceso": "Visor o descarga enlazados",
-    "url": "https://archivo.murcia.es/fondos/details.vm?q=parent:0001416551&lang=es&view=archivo&s=11",
-    "nota": "Ámbito según inventario del Archivo Municipal de Murcia: Santomera, Santiago y Zaraiche, Santa Cruz y San Benito. La unidad fue producida por el Ayuntamiento de Murcia. No se inspeccionaron folios ni se atribuye a municipios de límites actuales.",
+    "url": "https://archivo.murcia.es/fondos/details.vm?q=parent:0001416551&lang=es&view=archivo&s=27",
+    "nota": "Ámbito según ficha del Archivo Municipal de Murcia: Santa Eulalia, San Lorenzo, Puente Tocinos, Churra, Torreagüera, Santomera, Garres y Lajes, Cañada San Pedro, Jurado. La unidad fue producida por el Ayuntamiento de Murcia. No se inspeccionaron folios ni se atribuye a municipios de límites actuales.",
     "fecha_cotejo": "2026-12-12",
     "precision_fecha": "año_de_la_unidad",
     "provincia": "Murcia",
